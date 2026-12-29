@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book of Paths · CCRU Pandemonium</title>
+<meta name="theme-color" content="#030906">
+<meta name="description" content="Trace the 84 Paths of the CCRU Pandemonium on an interactive Numogram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='9' fill='%23030906'/%3E%3Cg fill='none' stroke='%2370ff9a' stroke-width='3'%3E%3Cpath d='M4 32Q32 0 60 32Q32 64 4 32ZM32 5V18M32 46V59'/%3E%3Ccircle cx='32' cy='32' r='11'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='5' fill='%2370ff9a'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--black:#030806;--panel:#07100b;--green:#73ff9d;--lime:#96ff87;--bright:#c1ffd3;--dim:#8bad99;--line:#22442e;--text:#e2f6e8;--mono:"Cascadia Mono",Consolas,"Liberation Mono",monospace;--sans:"Segoe UI",Arial,sans-serif}
+html{background:var(--black);font-family:var(--sans);color:var(--text);min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at 30% 0%,#0c261548,transparent 50%),repeating-linear-gradient(0deg,#77ff9910 0,transparent 1px,transparent 4px);background-size:auto,100% 4px;min-height:100vh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,input{font:inherit;color:inherit}
+button{border:1px solid #335c42;background:#0b1c12;color:#c3e6cf;border-radius:4px;padding:.64rem .92rem;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;cursor:pointer;font: .94rem var(--mono);white-space:nowrap;transition:background .15s,color .15s,border-color .15s;touch-action:manipulation}
+button:hover:not(:disabled),button:focus-visible{color:var(--green);border-color:#5bd77c;background:#102e1b}
+button:active:not(:disabled){background:#1b472b}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button.bare{background:transparent;border-color:transparent;padding:.52rem;color:#a6c8b3}
+.ic{width:1.2rem;height:1.2rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{width:min(1320px,93%);margin:0 auto;padding:clamp(20px,3.8vh,44px) 0 15px}
+.mast,.brand,nav,.toolbar,.tools,.turns,.legend,.legend span,.identity,.pathHead,.dialogBar,footer,.shortcuts,.meta,.label,.brand h1{display:flex;align-items:center}
+.mast,.toolbar,.turns,.dialogBar,footer{justify-content:space-between}
+.mast{padding:0 3px clamp(20px,3vh,36px);gap:18px}
+.brand{gap:17px}
+.eye{width:84px;height:72px;color:var(--green);filter:drop-shadow(0 0 9px #35ff7844)}
+h1,h2,h3,p{margin:0}
+.brand h1 svg{color:#dcffe5;width:clamp(280px,26vw,360px);height:auto}
+.imprint{color:var(--green);text-transform:uppercase;letter-spacing:.21em;font:normal .865rem var(--mono);letter-spacing:.21em;margin-top:8px}
+i{font-style:normal;color:#408e59}
+nav{gap:12px}
+nav button{padding:11px 15px;background:#09180e}
+nav .ic,.toolbar h2 .ic{color:var(--green)}
+kbd{font: .81rem var(--mono);border:1px solid #355741;color:#acc3b1;padding:1px 5px 2px;border-radius:3px;text-align:center;min-width:21px;background:#0b150f}
+nav kbd{margin-left:7px}
+main{display:grid;grid-template-columns:1.03fr 1fr;gap:clamp(18px,2vw,32px);align-items:stretch}
+.frame{position:relative;min-width:0;background:var(--panel);border:1px solid #284733;border-radius:5px;display:flex;flex-direction:column;box-shadow:0 12px 45px #0004}
+.frame:before,.frame:after{content:'';position:absolute;inset:-1px;pointer-events:none;z-index:3;--tick:linear-gradient(#60b876,#60b876);background:var(--tick) left top/15px 2px no-repeat,var(--tick) left top/2px 15px no-repeat,var(--tick) right top/15px 2px no-repeat,var(--tick) right top/2px 15px no-repeat}
+.frame:after{transform:rotate(180deg)}
+#instrument{align-self:start;position:sticky;top:12px;height:clamp(690px,calc(100svh - 184px),840px);max-height:calc(48vw + 174px);background:#040d08;isolation:isolate}
+.toolbar{padding:13px 20px;gap:6px;border-bottom:1px solid var(--line);background:#08160ef2}
+.label,.eyebrow,.meta,.pathHead,.legend,#map-hint,#map-readout,.turns,.totals{font-family:var(--mono)}
+.label,.eyebrow,.meta,.pathHead{font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;gap:10px;font-weight:500;color:var(--dim)}
+.toolbar h2.label{color:#d1f6da;font-size:1rem;font-weight:600;letter-spacing:.13em}
+.toolbar h2 .ic{width:22px;height:22px}
+.tools{gap:12px}
+.trace{border:1px solid #469a5e;background:#10371d;color:var(--green);padding:.5rem .85rem;font-weight:bold}
+.trace:hover:not(:disabled){background:var(--green);color:#001906}
+.map-area{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse closest-side,#10562936,transparent 115%),radial-gradient(#458e562b .85px,transparent 1px) center/18px 18px}
+.map-area:after{position:absolute;inset:0;pointer-events:none;content:'';background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,#00000014 3px,#00000014 4px);box-shadow:inset 0 0 45px #02090680}
+#map-hint{position:absolute;top:18px;left:22px;z-index:1;font-size:.92rem;color:#acccb5;line-height:1.5;pointer-events:none}
+#map-hint:before{content:'›';font-weight:bold;font-size:1.1em;color:var(--green);margin-right:8px}
+#stage{min-height:0;flex:1;padding:13px 4px 5px;display:flex;align-items:center;justify-content:center}
+#map{display:block;width:100%;height:100%;overflow:visible}
+#map-readout{font-size:.94rem;position:absolute;bottom:12px;right:13px;padding:8px 11px;background:#06150af2;color:var(--lime);border:1px solid #52805c;z-index:2;max-width:95%}
+#map-readout:empty{display:none}
+.legend{border-top:1px solid var(--line);justify-content:center;gap:clamp(18px,3vw,48px);min-height:56px;background:#09140df2;font-size:.93rem;color:#a2c8ab}
+.legend span{gap:9px}
+.legend svg{width:34px;color:#67cc87}
+.zone{cursor:pointer;outline:none;touch-action:manipulation}
+.zone .rim{stroke:#65cf86;stroke-width:1.9;fill:url(#orb)}
+.zone .ticks{stroke:#4aa06a;stroke-width:1.5;fill:none}
+.zone text{font:bold 36px var(--mono);text-anchor:middle;fill:#d6ffe0;pointer-events:none}
+.zone:hover .rim,.zone:focus-visible .rim{stroke:#d6ffcc;stroke-width:3;fill:#214c2c}
+.zone:hover .ticks,.zone:focus-visible .ticks{stroke:#aeff95;stroke-width:3}
+.zone.chosen .rim{fill:url(#litOrb);stroke:#c6ffb5;filter:url(#glow)}
+.zone.chosen text{fill:#021c0a}
+.zone.lit .rim{stroke:#9bff83;stroke-width:3;fill:#12381c;filter:url(#glow)}
+.zone.lit text{fill:#bfffab}
+.zone:is(.chosen,.lit) .ticks{stroke:#97ff8c;stroke-width:2}
+.zone .hit{fill:transparent}
+.zone.here .ticks,.zone:focus-visible .ticks{stroke:white;stroke-width:4}
+#map .stamp{font:500 15px var(--mono);letter-spacing:2.6px;fill:#629272}
+.gateNum{font:bold 16px var(--mono);text-anchor:middle;fill:#92cca5}
+#map .activeGate .gateNum{fill:#bdffa9}
+#map .activeGate circle{stroke:#a5ff8b;fill:#13391c;stroke-width:2.6}
+.reader{background:linear-gradient(145deg,#0b1b10 0%,#061009 36%,#050e09 100%);--pad:clamp(24px,2.4vw,36px)}
+#reading{flex:1;padding:0 var(--pad) 24px}
+.identity{position:relative;justify-content:space-between;padding:27px 0 24px;min-height:162px;gap:10px;border-bottom:1px solid var(--line)}
+.bio{flex:1;min-width:0;z-index:1}
+.meta{gap:14px;letter-spacing:.085em;font-size:.875rem;white-space:nowrap}
+.meta span:first-child{color:var(--green);font-weight:bold}
+.meta b{color:#b6ffca;font-size:1.11rem;letter-spacing:.02em}
+.meta span+span{border-left:1px solid #386447;padding-left:14px}
+.identity h2{color:#edfff0;letter-spacing:-.043em;font:bold clamp(2.4rem,3.5vw,3.55rem)/1.07 var(--sans);margin:10px 0 6px;overflow-wrap:anywhere}
+.bio p{font-size:1.07rem;line-height:1.38;color:#aed1b8}
+.seal{width:clamp(105px,10.5vw,143px);flex:none;color:#68fb88;filter:drop-shadow(0 0 6px #65ff8b21);margin:-12px -7px -12px 0}
+.riteBlock{padding:22px 0 23px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.eyebrow .ic{width:16px;height:16px}
+.rites{display:flex;gap:9px;flex-wrap:wrap}
+.rites button{font-size:1rem;letter-spacing:.01em;line-height:1.25;color:#a2c5ad;justify-content:flex-start;padding:9px 13px;background:#0b1910;border:1px solid #2e533b;gap:10px}
+.rites button[aria-pressed=true]{color:var(--green);background:#11341c;border-color:#509e5c;box-shadow:0 0 15px #43ff7410}
+.rites button[aria-pressed=true]:before{content:'';width:7px;height:7px;border-radius:50%;background:#76ff96;box-shadow:0 0 8px #61ff85}
+.rites button:only-child{cursor:default}
+.riteNote{font-size:1.07rem;line-height:1.47;margin:13px 0 0;color:#d4eadb}
+.editNote{font: .875rem/1.48 var(--mono);color:#94b69d;margin:9px 0 0}
+.pathHead{color:var(--green);font-weight:bold;padding:19px 0 10px;justify-content:space-between}
+.pathHead>span{display:flex;align-items:center;gap:9px}
+.pathHead button{letter-spacing:0;text-transform:none;font-weight:400;padding:5px 8px;font-size:.875rem;margin-right:-7px}
+.pathHead .ic{width:1.13rem;height:1.13rem}
+h3.title{font:normal clamp(1.86rem,2.24vw,2.15rem)/1.14 Georgia,"Times New Roman",serif;color:#edffef;letter-spacing:-.025em;margin-bottom:14px}
+.verse{white-space:pre-line;font:normal clamp(1.055rem,1.3vw,1.185rem)/1.52 Georgia,"Times New Roman",serif;color:#c6deca}
+.turns{padding:7px calc(var(--pad) - 9px);border-top:1px solid var(--line);min-height:56px}
+.turns button{gap:5px;color:#bcddc4}
+.turns button .extended{margin-left:-5px}
+.turns .ic{width:16px;color:var(--green)}
+#counter{font-size:.93rem;color:#85a592;letter-spacing:.08em}
+#counter strong{color:var(--green);font-weight:500}
+.idle{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:460px;height:100%;padding:36px 0;gap:18px}
+.idle .seal{width:175px;margin:0 0 15px;opacity:.72}
+.idle h3{margin:0}
+.idle p,.explain{color:#b5d2bb;line-height:1.6;max-width:380px}
+.idle button{margin-top:7px}
+footer{padding:14px 0 0;gap:20px;font:.86rem var(--mono);color:#89a993}
+.shortcuts,.shortcuts span{display:flex;align-items:center;gap:21px}
+.shortcuts span{gap:7px}
+footer button.bare{font-size:.875rem;gap:7px;padding:6px 0 6px 5px}
+footer .ic{width:16px;height:16px}
+.totals{margin-left:auto}
+.totals i{padding:0 7px;font-size:1rem}
+dialog{background:#07120c;border:1px solid #40714b;color:var(--text);padding:0;width:min(670px,93vw);max-height:86svh;border-radius:6px;box-shadow:0 18px 80px #000b}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#010704da;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+.dialogBar{border-bottom:1px solid var(--line);padding:17px 24px}
+.dialogBar h2{font-size:1.55rem;letter-spacing:-.035em}
+.search{display:flex;align-items:center;margin:20px 24px 12px;border:1px solid #346341;padding:0 14px;border-radius:4px;background:#020905;color:var(--green);gap:12px}
+.search input{background:none;width:100%;padding:12px 0;border:none;color:white;outline:none;font-size:1.05rem}
+.search:focus-within{border-color:var(--green)}
+#matches,.guideText{overflow-y:auto;scrollbar-color:#285032 #09170d;padding:0 24px 22px;overscroll-behavior:contain}
+#count{margin:5px 24px 12px;font-size:.82rem}
+.idx{display:grid;width:100%;grid-template-columns:4.7em 1fr 1.6fr;text-align:left;gap:10px;white-space:normal;align-items:center;border:none;border-top:1px solid var(--line);border-radius:0;padding:13px 7px;background:none;font:1rem var(--sans)}
+.idx b{font:.94rem var(--mono);color:var(--green)}
+.idx small{display:block;margin-top:4px;color:#97b9a2;font:.86rem var(--mono)}
+.idx.current{background:#112e1b}
+.idx:focus-visible{outline-offset:-2px}
+.guideText{font-size:1.04rem;line-height:1.62;color:#c5decc}
+.guideText h3{font-size:1.26rem;margin:20px 0 8px;color:#ecfff0}
+.guideText p+p{margin-top:.73em}
+.guideText button{border:0;border-bottom:1px dashed #52a56b;border-radius:0;padding:0;color:var(--green);background:none}
+.guideText b{color:var(--bright)}
+dl{display:grid;grid-template-columns:5em 1fr;gap:7px}dt{font-family:var(--mono);color:var(--green)}dd{margin:0}
+@media(min-width:1000px) and (max-height:840px){
+.shell{padding-top:17px}.mast{padding-bottom:17px}.eye{height:61px;width:71px}.brand h1 svg{width:290px}.imprint{margin-top:6px;font-size:.795rem}
+#instrument{height:max(614px,calc(100svh - 147px))}.toolbar{padding:10px 18px}.legend,.turns{min-height:48px}.turns{padding-block:3px}
+.identity{padding:18px 0;min-height:125px}.identity h2{font-size:2.65rem;margin:6px 0}.seal{width:112px}
+.riteBlock{padding:15px 0}.eyebrow{margin-bottom:9px}.riteNote{margin-top:10px}.pathHead{padding:12px 0 7px}.verse{font-size:1.08rem;line-height:1.45}h3.title{margin-bottom:10px;font-size:1.85rem}
+#reading{padding-bottom:18px}footer{padding-top:8px}}
+@media(max-width:1110px){
+.shell{width:95%}#instrument{max-height:calc(48vw + 178px)}
+.reader{--pad:22px}.meta{font-size:.81rem;gap:9px}.meta span+span{padding-left:9px}.seal{width:96px}.identity{min-height:132px}
+.toolbar{padding:12px}.tools{gap:5px}.legend{gap:21px}.legend span{gap:7px}
+.shortcuts{gap:13px}.shortcuts span{gap:5px}#map-hint{font-size:.84rem;left:12px;top:12px}
+.identity h2{font-size:2.5rem}.rites button{font-size:.94rem;padding:9px 10px}}
+@media(min-width:821px) and (max-width:999px){
+.shell{padding-top:18px}.mast{padding-bottom:18px}.brand{gap:10px}.eye{width:63px;height:60px}
+#instrument{height:max(638px,calc(100svh - 150px));max-height:calc(50vw + 205px)}.tools button{padding:9px 7px;font-size:.88rem}.toolbar h2.label{font-size:.875rem;gap:6px}
+.toolbar{padding:10px}.legend{gap:17px;font-size:.86rem;min-height:50px}.legend svg{width:27px}
+.meta{font-size:.765rem;letter-spacing:.03em}.identity h2{font-size:2.08rem}.identity{padding:16px 0;min-height:118px}
+.seal{width:85px}.bio p{font-size:1rem}.reader{--pad:18px}.verse{font-size:1.04rem;line-height:1.47}.riteBlock{padding:15px 0}
+.eyebrow{margin-bottom:10px}.riteNote{font-size:1rem;margin-top:10px}.pathHead{padding:13px 0 7px}h3.title{font-size:1.74rem;margin-bottom:12px}
+.turns{min-height:50px;padding-block:4px}#reading{padding-bottom:18px}#map .stamp{font-size:17px}.gateNum{font-size:18px}
+#stage{padding:28px 0 4px}footer{gap:10px;font-size:.8rem}footer .shortcuts span:last-child{display:none}}
+@media(max-width:820px){
+.shell{width:min(710px,93%);padding-top:20px}main{grid-template-columns:1fr;gap:18px}
+#instrument{position:relative;top:0;height:auto;max-height:none;align-self:stretch}.map-area{flex:auto}
+#stage{height:min(95vw,625px);flex:auto;min-height:0;padding:9px 0 0}#map{min-height:0}
+.toolbar{padding:12px 18px}.legend{min-height:47px;gap:36px}
+.brand{gap:11px}.brand h1 svg{width:245px}.imprint{font-size:.74rem;letter-spacing:.16em}.eye{width:61px;height:57px}
+nav{gap:8px}nav kbd{display:none}nav button{padding:9px}
+.identity{min-height:146px}.seal{width:118px}.reader{--pad:26px}.shortcuts{display:none}.totals{margin-left:0}.verse{font-size:1.16rem}
+.idle{min-height:0;padding:32px 0 10px}.idle .seal{display:none}.map-area:after{box-shadow:inset 0 0 20px #0003}
+}
+@media(max-width:620px){
+.shell{width:94%;padding-top:14px}.mast{gap:7px;padding:0 0 14px}.brand{gap:7px}
+.brand h1 svg{width:min(48vw,231px)}.imprint{font-size:clamp(.63rem,2.6vw,.76rem);letter-spacing:.086em;margin-top:5px}
+.eye{width:clamp(37px,11vw,59px);height:46px}nav button{padding:9px}nav button span{display:none}nav{gap:6px}
+.toolbar{padding:9px 10px}.toolbar h2.label{font-size:.856rem;letter-spacing:.07em;gap:6px}.toolbar h2 .ic{width:19px}
+.tools button{font-size:.875rem;padding:8px 7px;gap:5px}.tools{gap:3px}.tools .ic{width:1.03rem}
+#stage{height:calc(98vw + 28px);padding-top:22px}#map-hint{font-size:.813rem;top:7px;left:10px}#map-readout{font-size:.825rem;bottom:5px;right:5px}
+.legend{min-height:42px;font-size:.81rem;gap:5vw}.legend span{gap:5px}.legend svg{width:23px}
+#map .stamp{font-size:18px;letter-spacing:2px}.gateNum{font-size:19px}
+.reader{--pad:18px}.seal{width:clamp(68px,21vw,107px);margin-right:-4px}
+.identity{padding:19px 0;min-height:113px;gap:4px}.meta{font-size:.76rem;gap:7px;letter-spacing:.02em}.meta b{font-size:.95rem}
+.identity h2{font-size:clamp(1.925rem,8vw,2.5rem);margin:6px 0}.bio p{font-size:1rem}.verse{font-size:1.08rem}.riteBlock{padding:16px 0}
+.rites{gap:7px}.rites button{font-size:.9rem;gap:7px;padding:8px 9px}.pathHead{padding:14px 0 7px}.turns{min-height:49px}.turns button{font-size:.9rem}
+.riteNote{font-size:1rem}.totals,footer button.bare{font-size:.788rem}footer{gap:5px}.totals i{padding:0 1px}
+.dialogBar{padding:11px 14px}.search{margin:15px 14px 10px}#count{margin-left:14px}.guideText,#matches{padding:0 14px 18px}
+.idx{grid-template-columns:1fr 1.25fr;gap:7px;padding:12px 5px}.idx b{grid-column:1/-1;font-size:.84rem}
+}
+@media(max-width:375px){
+.tools #clear .ic,.toolbar h2 .ic{display:none}.brand .eye{width:32px}.imprint{letter-spacing:.04em}
+nav button{padding:8px}.seal{width:62px}.reader{--pad:14px}.meta span+span{padding-left:5px}.meta{gap:5px;font-size:.74rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#map .stamp{fill:#7fa788;font-size:17px}
+@media(max-width:1000px){#map .stamp{font-size:18px}.gateNum{font-size:19px}}
+@media(max-width:820px){#stage{padding-top:27px}}
+@media(max-width:480px){.shell{width:calc(100% - 24px)}.tools{gap:0}.toolbar{padding-inline:7px}.tools button{padding-inline:6px}.reader{--pad:16px}.legend{gap:4vw}.meta{white-space:normal}.rites button{padding-inline:8px}.seal{margin:0 -4px 0 0}.brand h1 svg{max-width:49vw}}
+@media(max-width:355px){.toolbar h2.label{font-size:.77rem}.tools button{font-size:.8rem}#play .ic{display:none}.reader{--pad:12px}.identity h2{font-size:1.75rem}.imprint{font-size:.58rem}.totals,footer button.bare{font-size:.75rem}.turns button{font-size:.81rem}#counter{font-size:.8rem}.legend{font-size:.75rem}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-index" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></symbol>
+<symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 116 0c0 3-3 2-3 5m0 3h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 5V3H4v13h1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14"/></symbol>
+<symbol id="i-mesh" viewBox="0 0 24 24"><path d="M5 10 10 5m4 0 5 5m0 4-5 5m-4 0-5-5m1-2h12"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3l15 9L6 21Z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 5h14v14H5Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 3v13m-5-5 5 5 5-5"/></symbol>
+</defs></svg>
+<div class="shell">
+<header class="mast">
+ <div class="brand">
+ <svg class="eye" viewBox="-45 -40 90 80" aria-hidden="true">
+ <g stroke="currentColor" fill="none">
+ <path d="M31.64 6.73L35.56 7.56"/><path d="M30.02 9.75L39.53 12.85"/><path d="M27.88 12.41L31.53 14.04"/><path d="M25.33 14.62L28.80 16.62"/><path d="M22.50 16.35L30.60 22.23"/><path d="M19.53 17.59L22.51 20.26"/><path d="M16.54 18.37L19.21 21.34"/><path d="M13.63 18.75L19.50 26.85"/><path d="M10.88 18.84L12.88 22.30"/><path d="M8.33 18.71L9.96 22.36"/><path d="M6.00 18.48L9.10 27.99"/><path d="M3.88 18.24L4.71 22.15"/><path d="M1.90 18.06L2.32 22.04"/><path d="M0.00 18.00L0.00 28.00"/><path d="M-1.90 18.06L-2.32 22.04"/><path d="M-3.88 18.24L-4.71 22.15"/><path d="M-6.00 18.48L-9.10 27.99"/><path d="M-8.33 18.71L-9.96 22.36"/><path d="M-10.87 18.84L-12.87 22.30"/><path d="M-13.63 18.75L-19.50 26.85"/><path d="M-16.54 18.37L-19.21 21.34"/><path d="M-19.53 17.59L-22.51 20.26"/><path d="M-22.50 16.35L-30.60 22.23"/><path d="M-25.33 14.62L-28.80 16.62"/><path d="M-27.88 12.41L-31.53 14.04"/><path d="M-30.02 9.75L-39.53 12.85"/><path d="M-31.64 6.73L-35.56 7.56"/><path d="M-31.64 -6.73L-35.56 -7.56"/><path d="M-30.02 -9.75L-39.53 -12.85"/><path d="M-27.88 -12.41L-31.53 -14.04"/><path d="M-25.33 -14.62L-28.80 -16.62"/><path d="M-22.50 -16.35L-30.60 -22.23"/><path d="M-19.53 -17.59L-22.51 -20.26"/><path d="M-16.54 -18.37L-19.21 -21.34"/><path d="M-13.63 -18.75L-19.50 -26.85"/><path d="M-10.88 -18.84L-12.88 -22.30"/><path d="M-8.33 -18.71L-9.96 -22.36"/><path d="M-6.00 -18.48L-9.10 -27.99"/><path d="M-3.88 -18.24L-4.71 -22.15"/><path d="M-1.90 -18.06L-2.32 -22.04"/><path d="M-0.00 -18.00L-0.00 -28.00"/><path d="M1.90 -18.06L2.32 -22.04"/><path d="M3.88 -18.24L4.71 -22.15"/><path d="M6.00 -18.48L9.10 -27.99"/><path d="M8.33 -18.71L9.96 -22.36"/><path d="M10.88 -18.84L12.88 -22.30"/><path d="M13.63 -18.75L19.50 -26.85"/><path d="M16.54 -18.37L19.21 -21.34"/><path d="M19.53 -17.59L22.51 -20.26"/><path d="M22.50 -16.35L30.60 -22.23"/><path d="M25.33 -14.62L28.80 -16.62"/><path d="M27.88 -12.41L31.53 -14.04"/><path d="M30.02 -9.75L39.53 -12.85"/><path d="M31.64 -6.73L35.56 -7.56"/>
+ <path d="M-39 0Q0-36 39 0Q0 36-39 0ZM-35 0Q0-28 35 0Q0 28-35 0Z" stroke-width="1.7"/>
+ <path d="M-21 -12L0-33 21-12M-21 12 0 33 21 12M-44 0H-22M44 0H22M0-40V-17M0 40V17"/>
+ <circle r="13.8" stroke-width="2"/><circle r="10"/><path d="M0-7 4 0 0 7-4 0Z" fill="currentColor"/>
+ <path d="M-20 0l-7-3v6ZM20 0l7-3v6Z" fill="currentColor"/>
+ </g></svg>
+ <div><h1><span class="sr">Book of Paths</span><svg aria-hidden="true" viewBox="0 0 281 22" fill="currentColor" fill-rule="evenodd"><path transform="translate(0)" d="M0 0H16L20 4V9L17 11 20 13V18L16 22H0ZM5 4V9H14L15 8V5L14 4ZM5 13V18H14L15 17V14L14 13Z"/><path transform="translate(24)" d="M4 0H17L21 4V18L17 22H4L0 18V4ZM6 4L5 5V17L6 18H15L16 17V5L15 4Z"/><path transform="translate(48)" d="M4 0H17L21 4V18L17 22H4L0 18V4ZM6 4L5 5V17L6 18H15L16 17V5L15 4Z"/><path transform="translate(72)" d="M0 0H5V9H8L15 0H21L12 11 21 22H14L8 13H5V22H0Z"/><path transform="translate(106)" d="M4 0H17L21 4V18L17 22H4L0 18V4ZM6 4L5 5V17L6 18H15L16 17V5L15 4Z"/><path transform="translate(130)" d="M0 0H19V4H5V9H16V13H5V22H0Z"/><path transform="translate(164)" d="M0 0H16L20 4V11L16 15H5V22H0ZM5 4V11H14L15 10V5L14 4Z"/><path transform="translate(188)" d="M0 22V5L5 0H16L21 5V22H16V15H5V22ZM5 11H16V6L14 4H7L5 6Z"/><path transform="translate(212)" d="M0 0H21V4H13V22H8V4H0Z"/><path transform="translate(236)" d="M0 0H5V9H16V0H21V22H16V13H5V22H0Z"/><path transform="translate(260)" d="M4 0H21V4H6L5 5V8L6 9H17L21 13V18L17 22H0V18H15L16 17V14L15 13H4L0 9V4Z"/></svg></h1>
+ <div class="imprint">CCRU <i>//</i> Pandemonium System</div></div></div>
+ <nav><button id="openIndex" aria-label="Path index"><svg class="ic"><use href="#i-index"/></svg><span>Path index</span><kbd>/</kbd></button>
+ <button id="openGuide" aria-label="Guide"><svg class="ic"><use href="#i-guide"/></svg><span>Guide</span><kbd>?</kbd></button></nav>
+</header>
+<main>
+<section id="instrument" class="frame" aria-label="Numogram">
+ <div class="toolbar"><h2 class="label"><svg class="ic"><use href="#i-mesh"/></svg>Numogram</h2><div class="tools">
+ <button id="clear" class="bare"><svg class="ic"><use href="#i-clear"/></svg>Clear</button>
+ <button id="play" class="trace"></button></div></div>
+ <div class="map-area">
+  <div id="map-hint">Select two Zones</div>
+  <div id="stage"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 644" role="group" aria-label="Select two Zones on the Numogram"></svg></div>
+  <div id="map-readout" role="status"></div>
+ </div>
+ <div class="legend">
+ <span><svg viewBox="0 0 36 14"><path d="M0 5h36M0 9h36" stroke="currentColor"/><path d="M11 1l5 6-5 6M25 1l-5 6 5 6" fill="currentColor"/></svg>Syzygy</span>
+ <span><svg viewBox="0 0 36 14"><path d="M0 3 25 5V1l11 6-11 6V9L0 11Z" fill="currentColor"/></svg>Current</span>
+ <span><svg viewBox="0 0 36 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 7h13m10 0h13"/><circle cx="18" cy="7" r="5"/></svg>Gate</span>
+ </div>
+</section>
+<section class="frame reader" aria-label="Demon and Paths">
+ <div id="reading"></div>
+ <div class="turns"><button class="bare" id="prev" aria-label="Previous Path"><svg class="ic"><use href="#i-prev"/></svg>Prev<span class="extended">ious</span></button>
+ <span id="counter"></span><button class="bare" id="next" aria-label="Next Path">Next<svg class="ic"><use href="#i-next"/></svg></button></div>
+</section>
+</main>
+<footer><span class="shortcuts"><span><kbd>0–9</kbd> Select Zones</span><span><kbd>←</kbd> <kbd>→</kbd> Browse Paths</span><span><kbd>Esc</kbd> Clear</span></span>
+<span class="totals">45 Demons <i>✧</i> 84 Paths</span><button class="bare" id="save"><svg class="ic"><use href="#i-save"/></svg>Save offline</button></footer>
+</div>
+<dialog id="index" aria-labelledby="idxTitle">
+ <div class="dialogBar"><h2 id="idxTitle">Path index</h2><button class="bare close" aria-label="Close index"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="query" type="search" aria-label="Search Demons and Paths" autocomplete="off" spellcheck="false" placeholder="Demon, net-span, Path or verse…"></div>
+ <div id="count" class="label" aria-live="polite"></div><div id="matches"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="dialogBar"><h2 id="guideTitle">Field guide</h2><button class="bare close" aria-label="Close guide"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <div class="guideText">
+ <h3>Reading the Numogram</h3>
+ <p>Select any two distinct Zones, in either order. The pair gives a Demon's net-span. The next selection starts a new pair. Pick the same Zone twice to clear it.</p>
+ <p>The filled discs mark your pair. The luminous rings mark intermediate Zones. The arrows follow the active rite in its printed direction. Choose another rite to change the trace and verse.</p>
+ <p>Try <button data-example="1">Lurgo · 1::0</button>. The rite [1890] crosses from 1 to 8, passes through Gate-36 to 9, then crosses to 0. Use <b>Trace path</b> to follow each passage.</p>
+ <h3>Three kinds of passage</h3>
+ <p><b>Syzygy</b> joins two Zones whose digits add to nine. The sign [X] illuminates the pair without assigning a direction. <button data-example="30">Katak · 5::4</button> has both an [X] rite and a circuit through [418725].</p>
+ <p><b>Current</b> flows from a Syzygy to the difference between its Zones. The small arrows on the three central Currents show flow through the Time-Circuit.</p>
+ <p><b>Gate</b> joins a Zone to the digital root of its triangular number. The small circles carry those numbers. Within the Warp, 3 and 6 are also linked by Gates 06 and 21. Their shared passage is shown as a Syzygy.</p>
+ <p>The four Chaotic Xenodemons connect the Warp to the Plex. Their cryptic rites [?] have Matrix descriptions but no numbered Paths, so only their two Zones light up.</p>
+ <h3>Reading the sources</h3>
+ <p>The verses and titles come from the CCRU’s <cite>Book of Paths</cite>. The <cite>Paths Concordance</cite> supplies the rite numbers. The <cite>Pandemonium Matrix</cite> supplies Demon names, mesh numbers and rite descriptions, matched by sequence. Its abbreviations and sub-rite annotations are retained.</p>
+ <p>Skarkix and Tchakki each have four entries in the Concordance. Paths 12, 15, 20 and 38 lack their own Matrix descriptions. For Path 35 the Book and Concordance give [2756] where the Matrix gives [256]. Mesh-35 appears as Mombbo in the Matrix and Mommbo in the Concordance. Variant rite numbers are marked beside the relevant text.</p>
+ <p>The circular seals beside the names are original diagrams generated from each net-span for this edition.</p>
+ <h3>Keyboard</h3>
+ <dl><dt>0–9</dt><dd>Select a Zone</dd><dt>← / →</dt><dd>Previous or next Path</dd><dt>Space</dt><dd>Trace or stop when no control is focused</dd><dt>/</dt><dd>Open the index</dd><dt>?</dt><dd>Open this guide</dd><dt>Esc</dt><dd>Close a window or clear the pair</dd></dl>
+ </div>
+</dialog>
+<div class="sr" id="announce" aria-live="polite"></div>
+<script id="data" type="application/json">
+[{"mesh":"00","name":"Lurgo","span":"1::0","kind":"Amphidemon of Openings","paths":[{"rt":1,"n":1,"title":"Original Subtraction","code":"1890","verse":"Ultimate descent through the Depths.\nThe path favours repeated patience linked by subtlety.\nSuperior subtlety opens the three hidden roads.\nCompliance prevails.\nThree tests on the way.\nImmersive nightmares undergo an ominous transition.\nDifficulties annihilated in the end.","note":"Spinal-voyage (fate line), programming."}]},{"mesh":"01","name":"Duoddod","span":"2::0","kind":"Amphidemon of Abstract Addiction","paths":[{"rt":1,"n":2,"title":"Extreme Regression","code":"271890","verse":"Waiting in the Rising Drift leads to ultimate descent through the Depths.\nThe path favours threefold patience linked by subtlety.\nSuperior subtlety opens the three hidden roads.\nCompliance prevails.\nFive tests on the way.\nEscaping the quagmire through strategic withdrawal.\nImmersive nightmares undergo an ominous transition.\nDifficulties annihilated in the end.","note":"Pineal-regression (rear vision)."},{"rt":2,"n":3,"title":"Abysmal Comprehension","code":"27541890","verse":"Ultimate descent beyond completion.\nThe path favours fourfold patience, repeated activity and deep subtlety.\nSuperior subtlety opens the three hidden roads.\nFate marks the Sunken Track.\nCompliance prevails.\nSeven tests on the way.\nEscaping the quagmire through attainment.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":"Datacomb searches, digital exactitude (every second counts). [+1 sub-Rt]."}]},{"mesh":"02","name":"Doogu","span":"2::1","kind":"Cyclic Chronodemon of Splitting-Waters","paths":[{"rt":1,"n":4,"title":"Primordial Breath","code":"1872","verse":"Rising from the Lesser Depths.\nThe path favours repeated patience, joined by activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nThree tests on the way.\nImmersive nightmares spawn promising developments.\nFluid evolution.","note":"Mn. Primordial breath (pneumatic practices)."},{"rt":2,"n":5,"title":"Slipping Backwards","code":"271","verse":"Waiting in the Rising Drift precedes return.\nThe path favours patience, then subtlety\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nTwo tests on the way.\nEscaping the quagmire through strategic withdrawal.","note":"Ambivalent capture, hooks (live-bait, traps, plot-twists)."},{"rt":3,"n":6,"title":"Attaining Balance","code":"27541","verse":"Waiting in the Drifts is drawn to the centre.\nThe path favours repeated patient activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nCompliance prevails.\nFour tests on the way.\nEscaping the quagmire.\nAttainments consumed in burning excitement.\nBreakthrough.","note":"Mj. Slow pull to stasis, protection from drowning. [+1 sub-Rt]."}]},{"mesh":"03","name":"Ixix","span":"3::0","kind":"Chaotic Xenodemon of Cosmic Indifference","paths":[{"rt":0,"code":"?","note":"Occult terrestrial history (Who does the Earth think It Is?)"}]},{"mesh":"04","name":"Ixigool","span":"3::1","kind":"Amphidemon of Tridentity (Sphinx-time)","paths":[{"rt":1,"n":7,"title":"Progressive Levitation","code":"18723","verse":"Ascent from the Lesser Depths.\nThe path favours repeated patience, joined by activity, subtly consummated.\nSuperior subtlety leads nowhere.\nResistance prevails.\nFour tests on the way.\nImmersive nightmares spawn promising developments.\nFluid evolution triggers possession.","note":"Unimpeded ascent (prophecy)."},{"rt":2,"n":8,"title":"Eternal Digression","code":"1872563","verse":"Prolonged ascent from the Lesser Depths reaches the Twin Heavens.\nThe path favours threefold patience, repeated activity and elevated subtlety.\nSuperior subtlety enters the spiral labyrinth.\nResistance prevails.\nSix tests on the way.\nImmersive nightmares spawn promising developments.\nFeeding fluid evolution.\nDubious inheritance induces captivation.\nLucid delirium.","note":"Ultimate implications, (as above so below). [+1 sub-Rt]."}]},{"mesh":"05","name":"Ixidod","span":"3::2","kind":"Amphidemon of Escape-velocity","paths":[{"rt":1,"n":9,"title":"Sudden Flight","code":"23","verse":"Seized from the Heights.\nThe path favours subtlety.\nSuperior subtlety leads nowhere.\nPure resistance.\nOne test on the way.\nPossession.","note":"Crises through excess (micropause abuse)."},{"rt":2,"n":10,"title":"Jagged Flight","code":"27563","verse":"Waiting in the Rising Drift winds its way to the Twin Heavens.\nThe path favours repeated patience, linked by activity and subtlety.\nSuperior subtlety enters the spiral labyrinth.\nResistance prevails.\nFour tests on the way.\nEscaping the quagmire through attainment.\nCaptivation by lucid delirium.","note":"Illusion of progress (out of the frying-pan into the fire). [+1 sub-Rt]."}]},{"mesh":"06","name":"Krako","span":"4::0","kind":"Amphidemon of Burning-Hail","paths":[{"rt":1,"n":11,"title":"Abysmal Subsidence","code":"41890","verse":"The Sunken Track leads to ultimate descent.\nThe path favours repeated subtlety and patience.\nSuperior subtlety opens the the three hidden roads.\nCompliance prevails.\nFour tests on the way.\nBreakthrough into immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":"Subsidence, heaviness of fatality. [+1 sub-Rt]."},{"rt":2,"n":12,"title":"Slow Cataclysm","code":"451890","verse":"Waiting in the falling drift leads to ultimate descent.\nThe path favours threefold patience, linked by activity and subtlety.\nSuperior subtlety opens the three hidden roads.\nCompliance prevails.\nFive tests on the way.\nArid tension succumbs to immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":""}]},{"mesh":"07","name":"Sukugool","span":"4::1","kind":"Cyclic Chronodemon of deluge and implosion","paths":[{"rt":1,"n":13,"title":"Cyclic Perfection","code":"187254","verse":"Waiting in the Lesser Depths precedes completion.\nThe path favours threefold patience, linked by activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nFive tests on the way.\nImmersive nightmares spawn promising developments.\nFeeding fluid evolution.\nDubious inheritance consumed in burning excitement.","note":"Mn. Cycle of creation and destruction."},{"rt":2,"n":14,"title":"Tranquil Drowning","code":"41","verse":"Adhering to the Sunken Track.\nThe path favours subtlety.\nSuperior subtlety opens the first hidden road.\nPure compliance.\nOne test on the way.\nBreakthrough.","note":"Mj. Submersion (gravedigging). [+1 sub-Rt]."},{"rt":3,"n":15,"title":"Suspended Decline","code":"451","verse":"Waiting in the Falling Drift leads downwards.\nThe path favours patience, then activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails\nTwo tests on the way.\nArid tension finds release.","note":""}]},{"mesh":"08","name":"Skoodu","span":"4::2","kind":"Cyclic Chronodemon of Switch-Crazes","paths":[{"rt":1,"n":16,"title":"Supreme Balance","code":"2754","verse":"Crossing between the Drifts.\nThe path favours twofold patience, linked by activity.\nSuperior subtlety leads nowhere.\nResistance prevails. Three tests on the way Escaping the quagmire.\nAttainments consumed in burning excitement.","note":"Mn. Historical time (eschatology)."},{"rt":2,"n":17,"title":"Profound Renewal","code":"41872","verse":"The Sunken Track leads to the Rising Drift.\nThe path favours subtlety, then twofold patience, linked by activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails\nFour tests on the way.\nBreakthrough into immersive nightmares.\nPromising developments feed fluid evolution.","note":"Passage through the deep."},{"rt":3,"n":18,"title":"Cyclic Elevation","code":"451872","verse":"Waiting in the Falling Drift leads to completion.\nThe path favours threefold patience, linked by activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails\nFive tests on the way.\nAid tension finds release in immersive nightmares.\nPromising developments feed fluid evolution.","note":"Mj. Cyclic reconstitution and stability."}]},{"mesh":"09","name":"Skarkix","span":"4::3","kind":"Amphidemon of anti-evolution (eddies of the Delta)","paths":[{"rt":1,"n":19,"title":"Transcendent Resurgence","code":"418723","verse":"The Sunken Track leads to eventual ascent.\nThe path favours twofold patience linked by activity, yet it begins and ends in subtlety.\nSuperior subtlety opens the first hidden road.\nCompliance prevails\nFive tests on the way.\nBreakthrough into immersive nightmares spawns promising developments.\nFluid evolution triggers possession.","note":"Hermetic abbreviations (history of the magicians)."},{"rt":2,"n":20,"title":"Alien Intervention","code":"41872563","verse":"The Sunken Track leads through broken completion to the Twin Heavens.\nThe path favours subtlety, patience and activity, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nCompliance prevails\nSeven tests on the way.\nBreakthrough into immersive nightmares spawns promising developments.\nFluid evolution leaves a dubious inheritance.\nCaptivation by lucid delirium.","note":""},{"rt":3,"n":21,"title":"Supreme Comprehension","code":"4518723","verse":"Ascent beyond completion.\nThe path favours threefold patience, linked by activity, then subtlety.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nSix tests on the way.\nArid tension finds release.\nImmersive nightmares spawn promising developments.\nFluid evolution triggers possession.","note":"Sacred seal of time (triadic reconfirmation of the cycle).","matrixRt":2},{"rt":4,"n":22,"title":"Reverse Flight","code":"4563","verse":"Waiting in the Falling Drift ascends to the Twin Heavens.\nThe path favours patience and subtlety, until all methods entwine.\nSuperior subtlety enters the spiral labyrinth.\nCompliance prevails.\nThree tests on the way.\nArid tension succumbs to captivation by lucid delirium.","note":"Apocalyptic rapture (jagged turbulence). [+1 sub-Rt].","matrixRt":3}]},{"mesh":"10","name":"Tokhatto","span":"5::0","kind":"Amphidemon of Talismania","paths":[{"rt":1,"n":23,"title":"Deepest Destiny","code":"541890","verse":"Waiting in the Falling Drift leads to ultimate descent.\nThe path favours threefold patience, linked by activity then subtlety.\nSuperior subtlety opens the three hidden roads. Fate marks the Sunken Track.\nCompliance prevails.\nFive tests on the way.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":"Number as destiny (digital convergence). [+1 sub-Rt]."}]},{"mesh":"11","name":"Tukkamu","span":"5::1","kind":"Cyclic Chronodemon of Pathogenesis","paths":[{"rt":1,"n":24,"title":"Optimal Maturation","code":"18725","verse":"Waiting in the Lesser Depths, then progress.\nThe path favours twofold patience and activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nFour tests on the way.\nImmersive nightmares spawn promising developments.\nFluid evolution leaves a dubious inheritance.","note":"Mn. Optimal maturation (medicine as diffuse healing)."},{"rt":2,"n":25,"title":"Certain Slide","code":"541","verse":"Waiting in the Falling Drift precedes subsidence.\nThe path favours patience then activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nPure Compliance.\nTwo tests on the way.\nBurning excitement provokes breakthrough.","note":"Mj. Rapid deterioration (putrefaction, catabolism). [+1 sub-Rt]."}]},{"mesh":"12","name":"Kuttadid","span":"5::2","kind":"Cyclic Chronodemon of Precarious States","paths":[{"rt":1,"n":26,"title":"Preserving Stability","code":"275","verse":"Waiting in the Rising Drift, then crossing over.\nThe path favours patience, then activity.\nSuperior subtlety leads nowhere.\nResistance prevails.\nTwo tests on the way.\nEscaping the quagmire through attainment.","note":"Mn. Maintaining balance (calendric conservatism)."},{"rt":2,"n":27,"title":"Cyclic Regeneration","code":"541872","verse":"Waiting in the Falling Drift leads to completion.\nThe path favours threefold patience, linked by activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nCompliance prevails.\nFive tests on the way.\nBurning excitement provokes breakthrough into immersive nightmares.\nPromising developments feed fluid evolution.","note":"Mj. Exhaustive vigilance. [+1 sub-Rt]."}]},{"mesh":"13","name":"Tikkitix","span":"5::3","kind":"Amphidemon of Vortical Delirium","paths":[{"rt":1,"n":28,"title":"Transcendent Comprehension","code":"5418723","verse":"Ascent beyond completion.\nThe path favours threefold patience linked by activity, then subtlety.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nCompliance prevails.\nSix tests on the way.\nBurning excitement provokes breakthrough into immersive nightmares.\nPromising developments feed fluid evolution.\nPossession.","note":"Swirl-patterns (tornadoes, wind-voices). [+1 sub-Rt]."},{"rt":2,"n":29,"title":"Celestial Abduction","code":"563","verse":"Sudden ascent to the Twin Heavens.\nThe path favours subtlety, until all methods entwine.\nSuperior subtlety enters the spiral labyrinth.\nCompliance prevails.\nTwo tests on the way.\nCaptivation by lucid delirium.","note":"Mysterious disappearances (things carried-away). [+1 sub-Rt]."}]},{"mesh":"14","name":"Katak","span":"5::4","kind":"Syzygetic Chronodemon of Cataclysmic Convergence","paths":[{"rt":0,"n":30,"title":"Coiled Fervour","code":"X","verse":"Endless waiting in the Falling Drift.\nThe path favours patient activity.\nSuperior subtlety leads nowhere.\nPoised entanglement.\nTwinned tests make the way.\nBetween burning excitment and arid tension.","note":"Tail-chasing, rabid animals (nature red in tooth and claw)."},{"rt":1,"n":31,"title":"Eternal Revolution","code":"418725","verse":"Advance prolonged by waiting brings fractured completion.\nThe path first favours subtlety, then repeated patience and activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nFive tests on the way.\nBreakthrough into immersive nightmares spawns promising developments.\nFluid evolution leaves a dubious inheritance.","note":"Panic (slasher pulp and religious fervour)."}]},{"mesh":"15","name":"Tchu","span":"6::0","kind":"Chaotic Xenodemon of Ultimate Outsideness (and unnamable things)","paths":[{"rt":0,"code":"?","note":"Cosmic deletions and real impossibilities."}]},{"mesh":"16","name":"Djungo","span":"6::1","kind":"Amphidemon of Subtle Involvements (and intricate puzzles)","paths":[{"rt":1,"n":32,"title":"Vortical Escalation","code":"187236","verse":"Waiting in the Lesser Depths leads to the Twin Heavens.\nThe path favours twofold patience linked by activity, then subtlety, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nResistance prevails.\nFive tests on the way.\nImmersive nightmares spawn promising developments.\nFluid evolution triggers possession.\nSwirling confusion.","note":"Turbular fluids (maelstroms, chaotic incalculability). [+1 sub-Rt]."},{"rt":2,"n":33,"title":"Jagged Escalation","code":"187256","verse":"Waiting in the Lesser Depths winds upwards.\nThe path favours twofold patience and activity, then subtlety.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nFive tests on the way.\nImmersive nightmares spawn promising developments.\nFluid evolution leaves a dubious inheritance.\nCaptivation.","note":"Surreptitious invasions, inexplicable contaminations (fish falls)."}]},{"mesh":"17","name":"Djuddha","span":"6::2","kind":"Amphidemon of Artificial Turbulence (complex-dynamics simulations)","paths":[{"rt":1,"n":34,"title":"Celestial Capture","code":"236","verse":"Sudden ascent to the Twin Heavens.\nThe path favours subtlety, until all methods entwine.\nSuperior subtlety enters the spiral labyrinth.\nPure resistance.\nTwo tests on the way.\nPossession by swirling confusion.","note":"Machine-vortex (seething skin). [+1 sub-Rt]."},{"rt":2,"n":35,"title":"Erratic Flight","code":"2756","verse":"Waiting in the Rising Drift winds upwards.\nThe path favours patience, activity and subtlety.\nSuperior subtlety leads nowhere.\nResistance prevails.\nThree tests on the way.\nEscaping the quagmire through attainment induces captivation.","note":"Storm peripheries (Wendigo legends).","matrixCode":"256"}]},{"mesh":"18","name":"Djynxx","span":"6::3","kind":"Syzygetic Xenodemon of Time-Lapse","paths":[{"rt":0,"n":36,"title":"Vortical Coincidence","code":"X","verse":"Endless waiting in the Twin Heavens.\nThe path favours all methods entwined.\nSuperior subtlety enters the spiral labyrinth.\nPoised entanglement.\nTwinned tests make the way.\nBetween lucid delirium and swirling confusion.","note":"Abstract cyclones, dust spirals (nomad war-machine). [+2 sub-Rt]."}]},{"mesh":"19","name":"Tchakki","span":"6::4","kind":"Amphidemon of Combustion","paths":[{"rt":1,"n":37,"title":"Indirect Escape","code":"4187236","verse":"The Sunken Track leads eventually to the Twin Heavens.\nThe path favours twofold subtlety, patience and activity, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nResistance prevails.\nSix tests on the way.\nBreakthrough into immersive nightmares.\nPromising developments feed fluid evolution.\nPossession by swirling confusion.","note":"Quenching accidents (apprentice smiths). [+1 sub-Rt]."},{"rt":2,"n":38,"title":"Split Comprehension","code":"4187256","verse":"The Sunken Track leads through fractured completion, then ascent.\nThe path favours twofold subtlety, patience and activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nSix tests on the way.\nBreakthrough into immersive nightmares spawns promising developments.\nFluid evolution leaves a dubious inheritance.\nCaptivation.","note":""},{"rt":3,"n":39,"title":"Eventual Comprehension","code":"45187236","verse":"Ascent beyond completion to the Twin Heavens.\nThe path favours threefold patience linked by activity, then subtlety, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nResistance prevails.\nSeven tests on the way.\nArid tension finds release.\nImmersive nightmares spawn promising developments.\nFluid evolution triggers possession by swirling confusion.","note":"Mappings between incompatible time-systems (Herakleitean fire-cycle). [+1 sub-Rt].","matrixRt":2},{"rt":4,"n":40,"title":"Climbing Reversal","code":"456","verse":"Waiting in the Falling Drift leads upwards.\nThe path favours patience then subtlety.\nSuperior subtlety leads nowhere.\nPure resistance.\nTwo tests on the way.\nArid tension succumbs to captivation.","note":"Conflagrations (shrieking deliria, spontaneous combustion).","matrixRt":3}]},{"mesh":"20","name":"Tchattuk","span":"6::5","kind":"Amphidemon of Unscreened Matrix","paths":[{"rt":1,"n":41,"title":"Final Comprehension","code":"54187236","verse":"Ascent beyond completion to the Twin Heavens.\nThe path favours threefold patience linked by activity, then subtlety, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth. Fate marks the Sunken Track.\nResistance prevails.\nSeven tests on the way.\nBurning excitement provokes breakthrough into immersive nightmares.\nPromising developments feed fluid evolution.\nPossession by swirling confusion.","note":"Zero-gravity. [+2 sub-Rt]."},{"rt":2,"n":42,"title":"Abrupt Elevation","code":"56","verse":"Ascent.\nThe path favours subtlety.\nSuperior subtlety leads nowhere.\nPure resistance.\nOne test on the way.\nCaptivation.","note":"Cut-outs (UFO cover-ups, Nephilim)."}]},{"mesh":"21","name":"Puppo","span":"7::0","kind":"Amphidemon of Larval Regression","paths":[{"rt":1,"n":43,"title":"Deep Regression","code":"71890","verse":"Return leads to ultimate descent.\nThe path favours threefold subtlety and repeated patience.\nSuperior subtlety opens the three hidden roads.\nCompliance prevails.\nFour tests on the way.\nStrategic withdrawal into immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":"Dissolving into slime (masked horrors)."},{"rt":2,"n":44,"title":"Profound Comprehension","code":"72541890","verse":"Ultimate descent beyond completion.\nThe path favours fourfold patience, threefold activity, and subtlety.\nSuperior subtlety opens the three hidden roads. Fate marks the Sunken Track.\nCompliance prevails.\nSeven tests on the way.\nFluid evolution leaves a dubious inheritance.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.\nDifficulties annihilated in the end.","note":"Chthonic swallowings. [+1 sub-Rt]."}]},{"mesh":"22","name":"Bubbamu","span":"7::1","kind":"Cyclic Chronodemon of Relapse","paths":[{"rt":1,"n":45,"title":"Primal Awakening","code":"187","verse":"Waiting in the Lesser Depths precedes advance.\nThe path favours patience, then activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nTwo tests on the way.\nImmersive nightmares spawn promising developments.","note":"Mn. Hypersea (marine life on land)."},{"rt":2,"n":46,"title":"Basic Reversion","code":"71","verse":"Return.\nThe path favours subtlety.\nSuperior subtlety opens the first hidden road.\nPure compliance.\nOne test on the way.\nStrategic withdrawal.","note":"Aquassassins (Black-Atlantis)."},{"rt":3,"n":47,"title":"Attaining Imbalance","code":"72541","verse":"Waiting in the Drifts precedes subsidence.\nThe path favours twofold patience and activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nCompliance prevails.\nFour tests on the way.\nFluid evolution leaves a dubious inheritance.\nBurning excitement provokes breakthrough.","note":"Mj. Seawalls (dry-time, taboo on menstruation)."}]},{"mesh":"23","name":"Oddubb","span":"7::2","kind":"Syzygetic Chronodemon of Swamp-Labyrinths (and blind-doubles)","paths":[{"rt":0,"n":48,"title":"Perpetual Bubbling","code":"X","verse":"Endless waiting in the Rising Drift.\nThe path favours patient activity.\nSuperior subtlety leads nowhere.\nPoised entanglement.\nTwinned tests make the way.\nBetween fluid evolution and the quagmire.","note":"Time loops, glamour and glosses."}]},{"mesh":"24","name":"Pabbakis","span":"7::3","kind":"Amphidemon of Interference (and fakery)","paths":[{"rt":1,"n":49,"title":"Escape Velocity","code":"723","verse":"Waiting in the Rising Drift precedes ascent.\nThe path favours patience, then subtlety.\nSuperior subtlety leads nowhere.\nCompliance prevails.\nTwo tests on the way.\nFluid evolution triggers possession.","note":"Batrachian mutations (and frog-plagues)."},{"rt":2,"n":50,"title":"Erratic Interference","code":"72563","verse":"Waiting in the Rising Drift winds upwards to the Twin Heavens.\nThe path favours patience, activity and subtlety, until all methods entwine.\nSuperior subtlety enters the spiral labyrinth.\nCompliance prevails.\nFour tests on the way.\nFluid evolution leaves a dubious inheritance.\nCaptivation by lucid delirium.","note":"Cans of worms (vermophobic hysteria, propagation by division). [+1 sub-Rt]."}]},{"mesh":"25","name":"Ababbatok","span":"7::4","kind":"Cyclic Chronodemon of Suspended Decay","paths":[{"rt":1,"n":51,"title":"Swift Revival","code":"4187","verse":"The Sunken Track leads out of the depths.\nThe path favours subtlety, patience and activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nThree tests on the way.\nBreakthrough into immersive nightmares spawns promising developments.","note":"Frankensteinian experimentation (reanimations, golems)."},{"rt":2,"n":52,"title":"Slow Revival","code":"45187","verse":"Waiting in the Falling Drift leads through the Lesser Depths.\nThe path favours twofold patience and activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nFour tests on the way.\nArid tension finds release.\nImmersive nightmares spawn promising developments.","note":"Mn. Purifications, amphibious cycles (and healing of wounds)."},{"rt":3,"n":53,"title":"Suspended Animation","code":"7254","verse":"Crossing between the Drifts.\nThe path favours twofold patience, linked by activity.\nSuperior subtlety leads nowhere.\nCompliance prevails.\nThree tests on the way.\nFluid evolution leaves a dubious inheritance.\nBurning excitement.","note":"Mj. Sustenance (smoke visions)."}]},{"mesh":"26","name":"Papatakoo","span":"7::5","kind":"Cyclic Chronodemon of Calendric Time","paths":[{"rt":1,"n":54,"title":"Eventual Resurgence","code":"54187","verse":"Waiting in the Falling Drift leads through the Lesser Depths.\nThe path favours twofold patience and activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nResistance prevails.\nFour tests on the way.\nBurning excitement provokes breakthrough.\nImmersive nightmares spawn promising developments.","note":"Mn. Ultimate success (perseverance, blood sacrifice). [+1 sub-Rt]."},{"rt":2,"n":55,"title":"Upholding Stability","code":"725","verse":"Waiting in the Rising Drift crosses over.\nThe path favours patience and activity.\nSuperior subtlety leads nowhere.\nCompliance prevails.\nTwo tests on the way.\nFluid evolution leaves a dubious inheritance.","note":"Mj. Rituals becoming nature."}]},{"mesh":"27","name":"Bobobja","span":"7::6","kind":"Amphidemon of Teeming Pestilence","paths":[{"rt":1,"n":56,"title":"Bubbling Anomalies","code":"7236","verse":"Waiting in the Rising Drift leads to the Twin Heavens.\nThe path favours patience, then subtlety, until all methods entwine.\nSuperior subtlety enters the spiral labyrinth.\nCompliance prevails.\nThree tests on the way.\nFluid evolution triggers possession by swirling confusion.","note":"Strange lights in the swamp (dragonflies, ET frog-cults). [+1 sub-Rt]."},{"rt":2,"n":57,"title":"Jagged Abduction","code":"7256","verse":"Waiting in the Rising Drift winds upwards.\nThe path favours patience, activity and subtlety.\nSuperior subtlety leads nowhere.\nCompliance prevails.\nThree tests on the way.\nFluid evolution leaves a dubious inheritance.\nCaptivation.","note":"Swarmachines (lost harvests)."}]},{"mesh":"28","name":"Minommo","span":"8::0","kind":"Amphidemon of Submergance","paths":[{"rt":1,"n":58,"title":"Terminal Undertow","code":"890","verse":"Ultimate descent through the Greater Depths.\nThe path favours subtlety and patience.\nSuperior subtlety opens the two abysmal roads.\nCompliance prevails.\nTwo tests on the way.\nOminous transition.\nDifficulties annihilated in the end.","note":"Shamanic voyage (dream sorcery and mitochondrial chatter)."}]},{"mesh":"29","name":"Mur Mur","span":"8::1","kind":"Syzygetic Chronodemon of the Deep Ones","paths":[{"rt":0,"n":59,"title":"Self-Swallowing Somnolence","code":"X","verse":"Endless waiting in the Lesser Depths.\nThe path favours patient activity.\nSuperior subtlety opens the first hidden road.\nPoised entanglement.\nTwinned tests make the way.\nBetween sublime dreams and immersive nightmares.","note":"Oceanic sensation (gilled-unlife and spinal-regressions)."}]},{"mesh":"30","name":"Nammamad","span":"8::2","kind":"Cyclic Chronodemon of Subterranean Commerce","paths":[{"rt":1,"n":60,"title":"Submergent Mirroring","code":"2718","verse":"Waiting in the Rising Drift leads to the Lesser Depth.\nThe path favours twofold patience linked by subtlety.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nThree tests on the way.\nEscaping the quagmire.\nStrategic withdrawal into immersive nightmares.","note":"Voodoo in cyberspace (cthulhoid traffic)."},{"rt":2,"n":61,"title":"Cyclic Dreaming","code":"275418","verse":"Waiting in the Rising Drift leads to completion.\nThe path favours threefold patience linked by activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nResistance prevails.\nFive tests on the way.\nEscaping the quagmire through attainment.\nBurning excitement provokes breakthrough\nImmersive nightmares.","note":"Mn. Completion as final collapse (heat-death, degenerative psychoses). [+1 sub-Rt]."},{"rt":3,"n":62,"title":"Emergent Mirroring","code":"8172","verse":"Waiting in the Lesser Depths leads to the Rising Drift.\nThe path favours twofold patience linked by activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nThree tests on the way.\nSublime dreams split apart by fluid evolution.","note":"Mj. Emergences (and things washed-up on beaches)."}]},{"mesh":"31","name":"Mummumix","span":"8::3","kind":"Amphidemon of Insidious Fog (Nyarlathotep)","paths":[{"rt":1,"n":63,"title":"Tidal Evacuation","code":"81723","verse":"Waiting in the Lesser Depths leads to ascent.\nThe path favours twofold patience linked by activity, then subtlety.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nFour tests on the way.\nSublime dreams split apart.\nFluid evolution triggers possession.","note":"Ocean storms (and xenocommunication on the bacterial plane)."},{"rt":2,"n":64,"title":"Tidal Vortex","code":"8172563","verse":"Waiting in the Lesser Depths leads to the Twin Heavens.\nThe path favours twofold patience and activity, then subtlety, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nCompliance prevails.\nSix tests on the way.\nSublime dreams split apart by fluid evolution.\nA dubious inheritance induces captivation.\nLucid delirium.","note":"Diseases from outer-space (oankali medicine). [+1 sub-Rt]."}]},{"mesh":"32","name":"Numko","span":"8::4","kind":"Cyclic Chronodemon of Autochthony","paths":[{"rt":1,"n":65,"title":"Rapid Submergence","code":"418","verse":"The Sunken Track leads to the Lesser Depths.\nThe path favours subtlety and patience.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nTwo tests on the way.\nBreakthrough into immersive nightmares.","note":"Necrospeleology (abysmal patience rewarded)."},{"rt":2,"n":66,"title":"Suspended Subduction","code":"4518","verse":"Waiting in the Falling Drift leads downwards.\nThe path favours twofold patience linked by activity.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nThree tests on the way.\nArid tension finds release in immersive nightmares.","note":"Mn. Subduction (and carnivorous fish)."},{"rt":3,"n":67,"title":"Cyclic Succession","code":"817254","verse":"Waiting in the Lesser Depths leads to completion.\nThe path favours threefold patience linked by activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nFive tests on the way.\nSublime dreams split apart.\nFluid evolution leaves a dubious inheritance.\nBurning excitement.","note":"Mj. Vulcanism (and bacterial intelligence)."}]},{"mesh":"33","name":"Muntuk","span":"8::5","kind":"Cyclic Chronodemon of Arid Seabeds","paths":[{"rt":1,"n":68,"title":"Sliding Subduction","code":"5418","verse":"Waiting in the Falling Drift leads downwards.\nThe path favours twofold patience linked by activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nResistance prevails.\nThree tests on the way.\nBurning excitement provokes breakthrough.\nImmersive nightmares.","note":"Mn. Ancient rivers. [+1 sub-Rt]."},{"rt":2,"n":69,"title":"Prolonged Emergence","code":"81725","verse":"Waiting in the Lesser Depths rises and crosses over.\nThe path favours twofold patience and activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nFour tests on the way.\nSublime dreams split apart.\nFluid evolution leaves a dubious inheritance.","note":"Mj. Cloud-vaults and oppressive tension (protection during monsoon)"}]},{"mesh":"34","name":"Mommoljo","span":"8::6","kind":"Amphidemon of Xenogenesis","paths":[{"rt":1,"n":70,"title":"Absolute Escalation","code":"817236","verse":"Waiting in the Lesser Depths leads to the Twin Heavens.\nThe path favours twofold patience linked by activity, then subtlety, until all methods entwine.\nSuperior subtlety opens the first hidden road and enters the spiral labyrinth.\nCompliance prevails.\nFive tests on the way.\nSublime dreams split apart.\nFluid evolution triggers possession.\nSwirling confusion.","note":"Cosmobacterial exogermination. [+1 sub-Rt]."},{"rt":2,"n":71,"title":"Erratic Escalation","code":"817256","verse":"Waiting in the Lesser Depths winds upwards.\nThe path favours twofold patience and activity, then subtlety.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nFive tests on the way.\nSublime dreams split apart.\nFluid evolution leaves a dubious inheritance.\nCaptivation.","note":"Extraterrestrial residues (including alien DNA segments)."}]},{"mesh":"35","name":"Mombbo","span":"8::7","kind":"Cyclic Chronodemon of Hybridity","variant":"Mommbo","paths":[{"rt":1,"n":72,"title":"Larval Awakening","code":"817","verse":"Waiting in the Lesser Depths precedes advance.\nThe path favours patience, then activity.\nSuperior subtlety opens the first hidden road.\nCompliance prevails.\nTwo tests on the way.\nSublime dreams split apart.","note":"Mj. Surface-amnesia (old fishwives tales).","matrixRt":3},{"rt":2,"n":73,"title":"Larval Reversion","code":"718","verse":"Retreating to wait in the Lesser Depths.\nThe path favours subtlety, then patience.\nSuperior subtlety opens the first hidden road.\nResistance prevails.\nTwo tests on the way.\nStrategic withdrawal into immersive nightmares.","note":"Ophidian transmutation (palaeopythons).","matrixRt":1},{"rt":3,"n":74,"title":"Cyclic Submergence","code":"725418","verse":"Advance prolonged by waiting brings completion in the Lesser Depths.\nThe path favours threefold patience joined by activity.\nSuperior subtlety opens the first hidden road. Fate marks the Sunken Track.\nResistance prevails.\nFive tests on the way.\nFluid evolution leaves a dubious inheritance.\nBurning excitement provokes breakthrough.\nImmersive nightmares.","note":"Mn. Surreptitious colonization [+1 sub-Rt].","matrixRt":2}]},{"mesh":"36","name":"Uttunul","span":"9::0","kind":"Syzygetic Xenodemon of Atonality","paths":[{"rt":0,"n":75,"title":"Seething Nullity","code":"X","verse":"Endless waiting in the Greater Depths.\nThe path favours patient activity.\nSuperior subtlety opens the two abysmal roads.\nPoised entanglement.\nTwinned tests make the way.\nBetween annihilation and the end.","note":"Crossing the iron-ocean (plutonics)."}]},{"mesh":"37","name":"Tutagool","span":"9::1","kind":"Amphidemon of Punctuality","paths":[{"rt":1,"n":76,"title":"Continual Sinking","code":"189","verse":"Waiting in the Lesser depths precedes prolonged descent.\nThe path favours patience, then subtlety\nSuperior subtlety opens the higher abysmal road.\nPure resistance.\nTwo tests on the way.\nImmersive nightmares undergo an ominous transition.","note":"The dark arts, rusting iron, tattooing (one-way ticket to Hell)."}]},{"mesh":"38","name":"Unnunddo","span":"9::2","kind":"Amphidemon of Endless Uncasing (onion-skin horror)","paths":[{"rt":1,"n":77,"title":"Chthonic Regression","code":"27189","verse":"Waiting in the Rising Drift precedes prolonged descent.\nThe path favours twofold patience and subtlety.\nSuperior subtlety opens the first two hidden roads.\nResistance prevails.\nFour tests on the way.\nEscaping the quagmire through strategic withdrawal.\nImmersive nightmares undergo an ominous transition.","note":"Crypt-traffic (and centipede simulations)."},{"rt":2,"n":78,"title":"Deep Comprehension","code":"2754189","verse":"Waiting in the Rising Drift precedes prolonged descent, beyond completion.\nThe path favours threefold patience linked by activity, then subtlety.\nSuperior subtlety opens the first two hidden roads. Fate marks the Sunken Track.\nResistance prevails.\nSix tests on the way.\nEscaping the quagmire through attainment.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.","note":"Communication-grids (telecom webs, shamanic metallism). [+1 sub-Rt]."}]},{"mesh":"39","name":"Ununuttix","span":"9::3","kind":"Chaotic Xenodemon of Absolute Coincidence","paths":[{"rt":0,"code":"?","note":"Numerical connection through the absence of any link."}]},{"mesh":"40","name":"Ununak","span":"9::4","kind":"Amphidemon of Convulsions","paths":[{"rt":1,"n":79,"title":"Subterranean Slippage","code":"4189","verse":"The Sunken Track leads to prolonged descent.\nThe path favours patience embedded in subtlety.\nSuperior subtlety opens the first two hidden roads.\nResistance prevails.\nThree tests on the way.\nBreakthrough into immersive nightmares.\nOminous transition.","note":"Secrets of the blacksmiths."},{"rt":2,"n":80,"title":"Subterranean Impulsion","code":"45189","verse":"Waiting in the Falling Drift precedes descent\nThe path favours twofold patience linked by activity, then subtlety.\nSuperior subtlety opens the first two hidden roads. Fate marks the Sunken Track.\nResistance prevails.\nFour tests on the way.\nArid tension finds release in immersive nightmares.\nOminous transition.","note":"Subterranean impulses."}]},{"mesh":"41","name":"Tukutu","span":"9::5","kind":"Amphidemon of Death-Strokes","paths":[{"rt":1,"n":81,"title":"Buried Instinct","code":"54189","verse":"Waiting in the Falling Drift precedes descent\nThe path favours twofold patience linked by activity, then subtlety.\nSuperior subtlety opens the first two hidden roads. Fate marks the Sunken Track.\nResistance prevails.\nFour tests on the way.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.","note":"Crash-signals (barkerian scarring). [+1 sub-Rt]."}]},{"mesh":"42","name":"Unnutchi","span":"9::6","kind":"Chaotic Xenodemon of Coiling Outsideness","paths":[{"rt":0,"code":"?","note":"Asymmetric zygopoise (and cybernetic anomalies)."}]},{"mesh":"43","name":"Nuttubab","span":"9::7","kind":"Amphidemon of Metaloid Unlife","paths":[{"rt":1,"n":82,"title":"Plunging Backwards","code":"7189","verse":"Retreat leads to descent.\nThe path favours patience embedded in subtlety.\nSuperior subtlety opens the first two hidden roads.\nResistance prevails.\nThree tests on the way.\nStrategic withdrawal into immersive nightmares.\nOminous transition.","note":"Lunacies (iron in the blood)."},{"rt":2,"n":83,"title":"Unending Comprehension","code":"7254189","verse":"Waiting in the Rising Drift precedes descent, beyond completion.\nThe path favours threefold patience linked by activity, then subtlety.\nSuperior subtlety opens the first two hidden roads. Fate marks the Sunken Track.\nResistance prevails\nSix tests on the way.\nFluid evolution leaves a dubious inheritance.\nBurning excitement provokes breakthrough into immersive nightmares.\nOminous transition.","note":"Dragon-lines (terrestrial electromagnetism). [+1 sub-Rt]."}]},{"mesh":"44","name":"Ummnu","span":"9::8","kind":"Amphidemon of Earth-Screams","paths":[{"rt":1,"n":84,"title":"Compressed Termination","code":"89","verse":"Descent.\nThe path favours subtlety.\nSuperior subtlety opens the second hidden road.\nPure resistance.\nOne test on the way.\nOminous transition.","note":"Crust-friction (anorganic tension).","matrixRt":0}]}]
+</script>
+<script>
+
+const svg = document.querySelector('#map');
+const zones = [[376,568],[310,358],[483,224],[248,102],[72,315],[137,224],[372,102],[548,315],[310,467],[244,568]];
+const pairs = ['36','45','27','18','90'];
+const gates = {
+ '56':['M123 190 C76 11 277 -6 342 24 Q370 38 372 65',162,52,'15'],
+ '23':['M450 208 C404 187 222 229 242 139',410,198,'03'],
+ '41':['M78 351 Q103 463 277 376',145,414,'10'],
+ '71':['M512 315 Q415 309 345 348',426,322,'28'],
+ '89':['M274 468 Q187 469 225 536',217,492,'36'],
+ '36':['M262 68 Q310 4 358 68',310,36,'06'],
+ '63':['M351 132 Q310 201 269 132',310,166,'21'],
+ '11':['M288 328 C245 272 375 272 332 328',310,286,'01'],
+ '99':['M226 600 C174 682 122 531 208 563',167,586,'45'],
+ '00':['M394 600 C446 682 498 531 412 563',453,586,'00']
+};
+const currents = {
+ hold:{keys:['25','75'],d:'M449 231 Q343 262 173 228',shape:'M454 222 Q343 253 195 226 L198 219 171 228 194 244 194 235 Q382 276 520 304 L531 287 Q345 251 202 231 Q352 273 453 237Z'},
+ sink:{keys:['51'],d:'M154 257 Q201 332 275 348',shape:'M144 254 Q183 327 254 347 L248 355 277 349 257 335 257 342 Q202 320 161 245Z M102 317 Q187 352 256 347 Q190 347 108 303Z'},
+ surge:{keys:['17','87'],d:'M346 462 Q480 452 539 351',shape:'M340 451 Q476 449 525 368 L517 365 539 349 538 375 532 370 Q473 470 341 475Z M336 369 Q450 431 527 364 Q453 447 327 384Z'},
+ warp:{keys:[],d:'M349 129 Q310 159 275 126',shape:'M358 131 Q318 162 288 139 L287 144 274 126 294 129 290 133 Q322 144 349 123Z'},
+ plex:{keys:[],d:'M350 595 Q310 626 270 594',shape:'M357 597 Q314 634 283 606 L281 612 270 593 291 597 286 601 Q320 620 347 588Z'}
+};
+const gateName = k=>'Gate-'+gates[k][3];
+const pairKey = k=>pairs.includes(k)?k:k[1]+k[0];
+function passage(k){
+ if(pairs.includes(pairKey(k))) return 'Syzygy';
+ if(gates[k])return gateName(k);
+ const name=Object.keys(currents).find(n=>currents[n].keys.includes(k));
+ if(!name)throw Error('Unknown passage '+k);
+ return name[0].toUpperCase()+name.slice(1)+' Current';
+}
+function link(k,pad=34){
+ const [x,y]=zones[k[0]], [a,b]=zones[k[1]],l=Math.hypot(a-x,b-y),dx=(a-x)*pad/l,dy=(b-y)*pad/l;
+ return `M${x+dx} ${y+dy}L${a-dx} ${b-dy}`;
+}
+function traceLine(k){
+ if(pairs.includes(pairKey(k)))return link(k,37);
+ if(gates[k])return gates[k][0];
+ if(k==='75')return 'M518 296 Q339 257 173 229';
+ if(k==='17')return 'M341 377 Q459 434 539 351';
+ return Object.values(currents).find(c=>c.keys.includes(k)).d;
+}
+const circle=(r,extra='')=>`<circle r="${r}" ${extra}/>`;
+function radial(n,inner,outer,major){
+ let d='';
+ for(let i=0;i<n;i++){
+   let a=i*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a),l=i%major?inner:inner-6;
+   d+=`M${(l*c).toFixed(2)} ${(l*s).toFixed(2)}L${(outer*c).toFixed(2)} ${(outer*s).toFixed(2)}`;
+ }
+ return d;
+}
+function seal(d){
+ const [a,b]=d?d.span.split('::').map(Number):[9,0];
+ const point=(i,r,n=10)=>[Math.sin(i*2*Math.PI/n)*r,-Math.cos(i*2*Math.PI/n)*r].map(v=>v.toFixed(2)).join(',');
+ const polygon=(step,r,offset=0,n=10)=>Array.from({length:n},(_,i)=>point(i*step+offset,r,n)).join(' ');
+ let lines='',dots='';
+ for(let i=0;i<10;i++){
+   const sel=i===a||i===b;
+   dots+=`<g transform="translate(${point(i,48)})" fill="${sel?'currentColor':'#08150b'}">${circle(sel?3.5:1.75)}</g>`;
+   lines+=`M${point(i,47)}L${point(i+3,47)}M${point(i,47)}L${point(2*i+1,19)}`;
+ }
+ const step=2+(a+b)%3;
+ return `<svg class="seal" viewBox="-70 -70 140 140" aria-hidden="true"><g fill="none" stroke="currentColor">
+ <g opacity=".68" stroke-width=".8">${circle(58)}${circle(54)}${circle(48)}${circle(31)}${circle(18)}<path d="${radial(120,55,60,10)}"/></g>
+ <path opacity=".6" stroke-width=".8" d="${lines}"/>
+ <g stroke-width="1.15"><polygon points="${polygon(step,40,a*.5)}"/><polygon points="${polygon(2,26,b*.5,5)}"/></g>
+ <path d="M${point(a,48)} 0 0 ${point(b,48)}Z" stroke-width="1.7"/>${dots}
+ <g fill="#07150a">${circle(10)}<path d="M-15 0Q0-13 15 0Q0 13-15 0Z" stroke-width="1.25"/>${circle(3,'fill="currentColor"')}</g>
+ <path d="M0 -69v15M0 54v15M-69 0h15M54 0h15" stroke-width="1.5"/>
+ </g></svg>`;
+}
+function createMap(){
+ let art=`<defs>
+ <radialGradient id="orb" cx=".35" cy=".2" r=".8"><stop stop-color="#22472f"/><stop offset=".52" stop-color="#0b2315"/><stop offset="1" stop-color="#07160e"/></radialGradient>
+ <radialGradient id="litOrb" cx=".4" cy=".23" r=".88"><stop stop-color="#c1ffa2"/><stop offset="1" stop-color="#6df68a"/></radialGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shine" x="0" y="0" width="620" height="644" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5"/></filter>
+ <marker id="gateArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path fill="#71c18c" d="M0 0L10 5 0 10 2 5Z"/></marker>
+ <marker id="traceArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path fill="#a2ff84" d="M0 0L10 5 0 10 2 5Z"/></marker>
+ </defs>
+ <g transform="translate(310 321)" stroke="#46995b" fill="none" opacity=".27">
+ ${circle(284,'stroke-dasharray="2 6"')}${circle(266)}${circle(256,'stroke-dasharray="90 9 2 9"')}${circle(218,'stroke-dasharray="2 5"')}${circle(140)}
+ <path stroke-width="1.3" d="${radial(180,269,275,5)}"/>
+ <path opacity=".56" d="M-295 0H295M0-310V305M-195-195 195 195M-195 195 195-195" stroke-dasharray="4 8"/>
+ </g>`;
+ for(let x of [36,584])for(let y of [114,527])art+=`<path transform="translate(${x} ${y})" stroke="#326143" stroke-width="1.5" d="M-6 0H6M0-6V6"/>`;
+ art+=`<g class="stamp"><text x="519" y="106" text-anchor="middle">WARP</text><text x="39" y="497">TIME-</text><text x="39" y="517">CIRCUIT</text><text x="533" y="570" text-anchor="middle">PLEX</text></g>
+ <path stroke="#386749" d="M413 101H475M39 474v-19l41-42M480 565h17" fill="none" stroke-dasharray="3 4"/>
+ <g stroke="#529269" stroke-width="1.4" fill="none">`;
+ for(const k of pairs){
+  const [x,y]=zones[k[0]],[u,v]=zones[k[1]],len=Math.hypot(u-x,v-y)/2-30,ang=Math.atan2(v-y,u-x)*180/Math.PI;
+  art+=`<g id="sy${k}" transform="translate(${(x+u)/2} ${(y+v)/2}) rotate(${ang})">
+  <path d="M${-len} -3H${len}M${-len} 3H${len}"/>
+  <path d="M-12-8-4 0-12 8ZM12-8 4 0 12 8Z" stroke="none" fill="#6fb885"/></g>`;
+ }
+ art+='</g>';
+ for(const c of Object.values(currents))art+=`<path fill="#3f8655" d="${c.shape}"/>`;
+ for(const [k,[d,,,n]] of Object.entries(gates))art+=`<path d="${d}" fill="none" stroke="#569c70" stroke-width="2.1" marker-end="url(#gateArrow)"><title>Gate-${n} · ${k[0]} → ${k[1]}</title></path>`;
+ art+='<g id="trace"></g>';
+ for(const [k,[,x,y,n]] of Object.entries(gates))art+=`<g id="g${k}" transform="translate(${x} ${y})"><title>Gate-${n} · ${k[0]} → ${k[1]}</title>${circle(15.5,'fill="#07190f" stroke="#55996b" stroke-width="1.7"')}<text class="gateNum" y="5.6">${n}</text></g>`;
+ const ticks=radial(36,36,38,9);
+ zones.forEach(([x,y],z)=>{
+  art+=`<g class="zone" transform="translate(${x} ${y})" data-zone="${z}" role="button" aria-label="Zone ${z}" tabindex="0" aria-pressed="false">
+  <title>Zone-${z} · ${[3,6].includes(z)?'Warp':[0,9].includes(z)?'Plex':'Time-Circuit'}</title>
+  ${circle(44,'class="hit"')}${circle(36,'class="ticks" stroke-dasharray="40 16.55" transform="rotate(13)"')}
+  <path class="ticks" d="${ticks}"/>${circle(31,'class="rim"')}<text y="12">${z}</text></g>`;
+ });
+ svg.innerHTML=art;
+}
+function paint(steps=Infinity){
+ const code=active?.code, pair=chosen.join(''), special=code==='X', itinerary=route();
+ const shown=itinerary.slice(0,steps+1);
+ const keys=special?[pair]:Array.from(shown.slice(1),(v,i)=>shown[i]+v);
+ let shadow='',paths='';
+ for(const k of keys){
+  const d=traceLine(k);
+  shadow+=`<path d="${d}" stroke="#77ff67" stroke-width="12" opacity=".6" filter="url(#shine)"/>`;
+  paths+=`<path d="${d}" fill="none" stroke="${special?'#9afa88':'#a2ff84'}" stroke-linecap="round" stroke-width="${special?7:4.6}" ${special?'':'marker-end="url(#traceArrow)"'}/>`;
+ }
+ get('trace').innerHTML=`<g fill="none">${shadow}${paths}</g>`;
+ for(const k of pairs)get('sy'+k).setAttribute('opacity',keys.some(t=>pairKey(t)===k)?'0':'1');
+ for(const k in gates)get('g'+k).classList.toggle('activeGate',keys.includes(k)&&!pairs.includes(pairKey(k)));
+ for(const node of svg.querySelectorAll('.zone')){
+   const z=node.dataset.zone,sel=pair.includes(z);
+   node.setAttribute('aria-pressed',String(sel));
+   node.classList.toggle('chosen',sel);
+   node.classList.toggle('lit',!sel&&shown.includes(z));
+   node.classList.toggle('here',steps!==Infinity&&shown.at(-1)===z);
+ }
+}
+
+const get=id=>document.getElementById(id);
+const db=JSON.parse(get('data').textContent);
+const entries=db.flatMap(d=>d.paths.map(p=>({d,p})));
+const pages=entries.filter(e=>e.p.n);
+const $=sel=>document.querySelector(sel);
+const icon=name=>`<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const fmt=i=>String(i).padStart(2,'0');
+const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rite=p=>`Rt-${p.rt}:[${p.code}]`;
+const spanOf=digits=>[...digits].sort((a,b)=>b-a).join('::');
+const chosenPair=z=>db.find(d=>d.span===spanOf(z));
+let chosen=[],demon=null,active=null,playTimer=null,copyTimer=null;
+const originalHtml='<!doctype html>\n'+document.documentElement.outerHTML;
+const route=()=>active&&/^\d+$/.test(active.code)?active.code:'';
+function pathSteps(){
+ const r=route();
+ if(!r)return active?.code==='X'?`Syzygy ${demon.span}`:'No passage between the Warp and the Plex.';
+ return Array.from(r.slice(1),(v,i)=>`${r[i]} → ${v} · ${passage(r[i]+v)}`);
+}
+function stopTrace(){
+ clearTimeout(playTimer);playTimer=null;
+ get('play').innerHTML=icon('play')+'Trace path';
+ get('map-readout').textContent='';
+ paint();
+}
+function runTrace(){
+ if(playTimer!==null){stopTrace();return}
+ if(!active||active.code==='?')return;
+ const bounds=get('instrument').getBoundingClientRect();
+ if(bounds.top<0||bounds.bottom>innerHeight)get('instrument').scrollIntoView({block:'nearest'});
+ get('play').innerHTML=icon('stop')+'Stop trace';
+ const parts=pathSteps();
+ let i=0;
+ const step=()=>{
+   if(!route()){
+     get('map-readout').textContent=parts+' · [X]';
+     playTimer=setTimeout(stopTrace,2500);return;
+   }
+   if(i>parts.length){stopTrace();return}
+   get('map-readout').textContent=i?parts[i-1]:'Start · Zone-'+route()[0];
+   paint(i);i++;playTimer=setTimeout(step,i===1?650:1500);
+ };
+ step();
+}
+function sourceLine(d,p){
+ let notes=[];
+ if(p.matrixCode)notes.push(`The Matrix gives [${p.matrixCode}]. The trace follows the Book and Concordance.`);
+ if(p.matrixRt!==undefined)notes.push(`The Matrix lists this sequence as Rt-${p.matrixRt}.`);
+ if(d.variant)notes.push(`The Concordance spells the name ${d.variant}.`);
+ if(!p.note)notes.push('This Path has no separate description in the Matrix.');
+ return notes.join(' ');
+}
+function show(){
+ stopTrace();
+ const d=demon,p=active;
+ const unknown=p?.code==='?',x=p?.code==='X',has=!!d;
+ get('play').disabled=!has||unknown;
+ get('clear').disabled=!chosen.length;
+ get('map-hint').textContent=chosen.length===1?'Select a second Zone':'Select two Zones';
+ get('counter').innerHTML=`<strong>${p?.n?fmt(p.n):'—'}</strong> / 84`;
+ get('announce').textContent=has?`${d.name}, ${d.span}, ${d.paths.length} ${d.paths.length===1?'rite':'rites'}. ${p.title||'Cryptic rite'}`:chosen.length?`Zone ${chosen[0]} selected. Select a second Zone.`:'Selection cleared.';
+ const r=get('reading');
+ if(!has){
+   r.innerHTML=`<div class="idle">${seal(null)}
+    <div class="label">${chosen.length?'Zone-'+chosen[0]:'Book of Paths'}</div>
+    <h3 class="title">${chosen.length?'Choose a second Zone':'Choose two Zones'}</h3>
+    <p>${chosen.length?'Select any other Zone to reveal the Demon, its rites and the corresponding verses.':'Select a pair on the Numogram, use the number keys, or find a Demon in the Path index.'}</p>
+    <button data-action="index">${icon('index')}Path index</button></div>`;
+   return;
+ }
+ const source=sourceLine(d,p);
+ r.innerHTML=`<div class="identity"><div class="bio">
+ <div class="meta"><span>Mesh-${d.mesh}</span><span>Net-span <b>${d.span}</b></span></div>
+ <h2>${d.name}</h2><p>${safe(d.kind)}</p></div>${seal(d)}</div>
+ <div class="riteBlock">
+ <div class="eyebrow">${unknown?'Cryptic rite':d.paths.length===1?'Rite':'Rites · '+d.paths.length}</div>
+ <div class="rites" role="group" aria-label="Rites of ${d.name}">${d.paths.map((item,j)=>{
+ const caption=item.n?`Pth-${item.n} · ${item.title}`:'Cryptic rite';
+ return `<button type="button" aria-pressed="${item===p}" data-rite="${j}" title="${caption}" aria-label="${rite(item)} · ${caption}">${rite(item)}</button>`;
+ }).join('')}</div>
+ ${p.note?`<p class="riteNote">${safe(p.note)}</p>`:''}
+ ${source?`<p class="editNote">${safe(source)}</p>`:''}
+ </div>
+ <article><div class="pathHead"><span>${icon('book')}${unknown?'Untraceable':`Pth-${p.n}`}</span><button class="bare" data-action="copy" id="copy" aria-label="Copy reading">${icon('copy')}Copy</button></div>
+ <h3 class="title">${unknown?'Between the Warp and the Plex':p.title}</h3>
+ ${unknown?'<p class="explain">The Warp and the Plex have no connecting passage. Both Zones are marked, but this rite has no trace or numbered verse.</p>':`<p class="verse">${safe(p.verse)}</p>`}
+ </article>`;
+ if(!unknown){
+   const parts=pathSteps(),label=x?parts:parts.join(' • ');
+   get('play').title=label;
+   get('trace').setAttribute('aria-label',label);
+ }else{
+   get('play').title='No connecting passage';
+   get('trace').removeAttribute('aria-label');
+ }
+}
+function select(d,p=d.paths[0]){
+ chosen=d.span.split('::');demon=d;active=p;show();
+}
+function zone(z){
+ z=String(z);
+ if(chosen.length===1&&chosen[0]!==z){select(chosenPair(chosen[0]+z));return}
+ reset(chosen.length===1?[]:[z]);
+}
+function reset(list=[]){chosen=list;active=null;demon=null;show();get('play').title='Select two Zones';get('trace').removeAttribute('aria-label')}
+function turn(dir){
+ let n;
+ if(active?.n)n=(active.n-1+dir+pages.length)%pages.length;
+ else if(active){
+  const pos=entries.findIndex(e=>e.p===active);
+  const target=dir===1?entries.slice(pos+1).find(e=>e.p.n):entries.slice(0,pos).reverse().find(e=>e.p.n);
+  n=target.p.n-1;
+ }else n=dir>0?0:pages.length-1;
+ select(pages[n].d,pages[n].p);
+}
+function pickFromBook(d,p){
+ for(const el of document.querySelectorAll('dialog[open]'))el.close();
+ select(d,p);
+ get('instrument').scrollIntoView({block:'nearest'});
+}
+function listIndex(){
+ const q=get('query').value.trim().toLowerCase(),span=q.match(/^(\d)\s*::\s*(\d)$/);
+ const norm=span?spanOf(span.slice(1)):q;
+ const num=norm.match(/^(?:pth|path|#)?[ -]*0*(\d{1,2})$/);
+ const mesh=norm.match(/^mesh[ -]*0*(\d{1,2})$/);
+ const result=[];
+ entries.forEach(({d,p},i)=>{
+   const terms=[d.name,d.span,d.kind,d.variant,rite(p),p.title,p.note,p.verse,p.n?'pth-'+p.n:'cryptic rite','mesh-'+d.mesh].join(' ').toLowerCase();
+   if(mesh?+mesh[1]!==+d.mesh:num?+num[1]!==p.n&&p.code!==norm:!terms.includes(norm))return;
+   result.push(`<button class="idx ${p===active?'current':''}" data-choice="${i}"><b>${p.n?'Pth-'+fmt(p.n):'Rt-0:[?]'}</b><span>${d.name}<small>${d.span} · M-${d.mesh}</small></span><span>${p.title||'Cryptic rite'}<small>${rite(p)}</small></span></button>`);
+ });
+ get('count').textContent=norm?result.length+(result.length===1?' result':' results'):'84 Paths · 4 cryptic rites';
+ get('matches').innerHTML=result.join('')||'<p class="explain">No matching entry. Try 1::0, Lurgo or 1890.</p>';
+ get('matches').scrollTop=0;
+}
+function openIndex(){
+ if(playTimer!==null)stopTrace();
+ get('query').value='';listIndex();get('index').showModal();get('query').focus();
+}
+function openGuide(){
+ if(playTimer!==null)stopTrace();
+ get('guide').showModal();$('.guideText').scrollTop=0;
+}
+async function copyReading(){
+ const d=demon,p=active,btn=get('copy'),parts=pathSteps();
+ const content=[`Mesh-${d.mesh} · ${d.name} (${d.span})`,d.kind,'',rite(p)+' '+p.note,sourceLine(d,p),Array.isArray(parts)?parts.join('\n'):parts,p.n?`\nPth-${p.n}. ${p.title}\n${p.verse}`:''].filter(Boolean).join('\n');
+ let ok=false;
+ try{await navigator.clipboard.writeText(content);ok=true}catch{
+   const temp=document.createElement('textarea');temp.className='sr';temp.value=content;document.body.appendChild(temp);temp.select();
+   try{ok=document.execCommand('copy')}catch{}temp.remove();btn.focus();
+ }
+ btn.innerHTML=ok?icon('check')+'Copied':'Select text';
+ if(!ok){const sel=window.getSelection();sel.removeAllRanges();const range=document.createRange();range.selectNodeContents(get('reading'));sel.addRange(range)}
+ clearTimeout(copyTimer);copyTimer=setTimeout(()=>btn.innerHTML=icon('copy')+'Copy',1800);
+}
+function download(){
+ const url=URL.createObjectURL(new Blob([originalHtml],{type:'text/html;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='Book_of_Paths.html';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),12000);
+}
+createMap();
+svg.addEventListener('click',e=>{const el=e.target.closest('[data-zone]');if(el)zone(el.dataset.zone)});
+svg.addEventListener('keydown',e=>{if(e.target.dataset.zone&&[' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();zone(e.target.dataset.zone)}});
+get('reading').addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ if(el.hasAttribute('data-rite')){
+  const ix=+el.dataset.rite;
+  if(active!==demon.paths[ix]){select(demon,demon.paths[ix]);$('[data-rite="'+ix+'"]').focus({preventScroll:true})}
+ }else if(el.dataset.action==='copy')copyReading();
+ else if(el.dataset.action==='index')openIndex();
+});
+get('play').onclick=runTrace;
+get('prev').onclick=()=>turn(-1);get('next').onclick=()=>turn(1);
+get('clear').onclick=()=>reset();
+get('openIndex').onclick=openIndex;get('openGuide').onclick=openGuide;
+get('save').onclick=download;
+get('query').oninput=listIndex;
+get('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();$('#matches button')?.click()}};
+get('matches').onclick=e=>{const el=e.target.closest('[data-choice]');if(el){const {d,p}=entries[+el.dataset.choice];pickFromBook(d,p)}};
+for(const el of document.querySelectorAll('[data-example]'))el.onclick=()=>{const {d,p}=pages[+el.dataset.example-1];pickFromBook(d,p)};
+for(const dlg of document.querySelectorAll('dialog')){
+ dlg.querySelector('.close').onclick=()=>dlg.close();
+ dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()});
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$('dialog[open]')||e.defaultPrevented)return;
+ if(/^\d$/.test(e.key)){if(!e.repeat)zone(e.key)}
+ else if(e.key==='Escape')reset();
+ else if(e.key==='ArrowRight')turn(1);
+ else if(e.key==='ArrowLeft')turn(-1);
+ else if(e.key==='/')openIndex();
+ else if(e.key==='?')openGuide();
+ else if(e.key===' '&&!e.target.closest('button,[role=button]'))runTrace();
+ else return;
+ e.preventDefault();
+});
+select(db[0]);
+
+</script>
+</body>
+</html>
