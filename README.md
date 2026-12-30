@@ -10,7 +10,9 @@ Choose any two of the Numogram’s **10 Zones** to reveal one of **45 Demons**. 
 
 If you’re using a hosted copy, choose **Save offline** to download the complete app.
 
-**Android** — Open `Book_of_Paths_1.1.apk` on an Android 8.0 or newer device to install **Book of Paths 1.1**. The app includes all the texts and diagrams and requires no network access. This build installs alongside version 1.0, so you can keep both.
+**Android** — Visit [Releases](https://github.com/Alektryon/book_of_paths/releases) for Android downloads and release notes. Under **Assets**, choose `Book_of_Paths_1.1.apk` and open it on a device running Android 8.0 or later.
+
+All texts and diagrams work offline. Version 1.1 installs alongside version 1.0, so you can keep both.
 
 ## Trace your first Path
 
