@@ -6,9 +6,11 @@ Choose any two of the Numogram’s **10 Zones** to reveal one of **45 Demons**. 
 
 ## Open the app
 
-Download `Book_of_Paths.html` and open it in a browser. The Numogram, texts and controls are all contained in that one file. It works offline without installing anything or running a server.
+**Browser** — Download the HTML file and open it in a browser. The Numogram, texts and controls are all contained in that one file. It works offline without installing anything or running a server. For GitHub Pages, use `index.html` as the filename.
 
 If you’re using a hosted copy, choose **Save offline** to download the complete app.
+
+**Android** — Open `Book_of_Paths_1.1.apk` on an Android 8.0 or newer device to install **Book of Paths 1.1**. The app includes all the texts and diagrams and requires no network access. This build installs alongside version 1.0, so you can keep both.
 
 ## Trace your first Path
 
@@ -23,6 +25,14 @@ The app opens on **Lurgo** (`1::0`), the Amphidemon of Openings. Select **Trace 
 The **net-span** identifies the Demon. The **rite** gives the order of travel. You can select the two Zones in either order. The arrows always follow the sequence printed in the Book.
 
 Filled discs mark the two selected Zones. Luminous rings mark intermediate Zones. After completing a pair, select another Zone to begin a new reading.
+
+## Read the seal
+
+The circular seal beside each Demon’s name shows its net-span. Two bright points on the rim mark the selected Zones. The digits are implicit and follow the sigil in the Sarkonian Mesh-Tag Calculator.
+
+Starting at the top and moving clockwise, the order is **9, 8, 7, 6, 5, 0, 1, 2, 3, 4**. Lurgo’s `1::0` places one point at the lower left and the other at the bottom. Try Uttunul’s `9::0` for a vertical line through the eye.
+
+Every Syzygy lies on a diameter. Watch Katak’s seal as you switch between its two rites. The route on the Numogram changes while the seal stays fixed at `5::4`.
 
 ## Explore the Numogram
 
@@ -63,9 +73,8 @@ Where the sources differ, the app matches descriptions by sequence and records v
 
 - Skarkix and Tchakki each have four rites in the Concordance. Paths 12, 15, 20 and 38 have no separate Matrix description.
 - For Djuddha’s *Erratic Flight* (Path 35), the trace follows `[2756]` in the Book and Concordance. The Matrix gives `[256]`.
-- Mesh-35 appears as **Mombbo** in the Matrix and **Mommbo** in the Concordance. Both spellings work in the index.
 
-The circular seals beside the Demon names are original designs generated from their net-spans for this edition.
+This edition preserves the revised verse line breaks in the reading pane and in copied text. The circular seals are original designs generated from each Demon’s net-span.
 
 ---
 
